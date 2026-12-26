@@ -2,15 +2,61 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 
+#define MAX_TOUCH_FINGERS 10
+
+typedef struct {
+    SDL_FingerID finger_id;
+    float x;
+    float y;
+    bool active;
+} TouchPoint;
+
 typedef struct {
     SDL_Window *window;
     SDL_Renderer *renderer;
-    float touch_x;
-    float touch_y;
-    bool has_touch;
+    TouchPoint touches[MAX_TOUCH_FINGERS];
 } TouchDemoState;
 
 static TouchDemoState state;
+static const Uint8 touch_colors[MAX_TOUCH_FINGERS][3] = {
+    { 80, 255, 160 },
+    { 255, 96, 96 },
+    { 96, 160, 255 },
+    { 255, 220, 80 },
+    { 220, 100, 255 },
+    { 80, 240, 255 },
+    { 255, 150, 60 },
+    { 140, 255, 80 },
+    { 255, 100, 180 },
+    { 180, 180, 255 }
+};
+
+static TouchPoint *FindTouch(TouchDemoState *demo, SDL_FingerID finger_id)
+{
+    for (int i = 0; i < MAX_TOUCH_FINGERS; ++i) {
+        if (demo->touches[i].active && demo->touches[i].finger_id == finger_id) {
+            return &demo->touches[i];
+        }
+    }
+    return NULL;
+}
+
+static TouchPoint *AddTouch(TouchDemoState *demo, SDL_FingerID finger_id)
+{
+    TouchPoint *touch = FindTouch(demo, finger_id);
+    if (touch != NULL) {
+        return touch;
+    }
+
+    for (int i = 0; i < MAX_TOUCH_FINGERS; ++i) {
+        if (!demo->touches[i].active) {
+            demo->touches[i].finger_id = finger_id;
+            demo->touches[i].active = true;
+            return &demo->touches[i];
+        }
+    }
+    return NULL;
+}
 
 static void DestroyDemo(void)
 {
@@ -62,12 +108,24 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
         return SDL_APP_SUCCESS;
     }
 
-    if (event->type == SDL_EVENT_FINGER_DOWN ||
-        event->type == SDL_EVENT_FINGER_MOTION ||
-        event->type == SDL_EVENT_FINGER_UP) {
-        demo->touch_x = event->tfinger.x;
-        demo->touch_y = event->tfinger.y;
-        demo->has_touch = true;
+    if (event->type == SDL_EVENT_FINGER_DOWN) {
+        TouchPoint *touch = AddTouch(demo, event->tfinger.fingerID);
+        if (touch != NULL) {
+            touch->x = event->tfinger.x;
+            touch->y = event->tfinger.y;
+        }
+    } else if (event->type == SDL_EVENT_FINGER_MOTION) {
+        TouchPoint *touch = FindTouch(demo, event->tfinger.fingerID);
+        if (touch != NULL) {
+            touch->x = event->tfinger.x;
+            touch->y = event->tfinger.y;
+        }
+    } else if (event->type == SDL_EVENT_FINGER_UP ||
+               event->type == SDL_EVENT_FINGER_CANCELED) {
+        TouchPoint *touch = FindTouch(demo, event->tfinger.fingerID);
+        if (touch != NULL) {
+            touch->active = false;
+        }
     }
 
     return SDL_APP_CONTINUE;
@@ -87,13 +145,18 @@ SDL_AppResult SDL_AppIterate(void *appstate)
     SDL_SetRenderDrawColor(demo->renderer, 12, 18, 30, 255);
     SDL_RenderClear(demo->renderer);
 
-    if (demo->has_touch) {
-        const float x = demo->touch_x * width;
-        const float y = demo->touch_y * height;
+    for (int i = 0; i < MAX_TOUCH_FINGERS; ++i) {
+        if (!demo->touches[i].active) {
+            continue;
+        }
+
+        const float x = demo->touches[i].x * width;
+        const float y = demo->touches[i].y * height;
         const SDL_FRect vertical = { x - 2.0f, y - 28.0f, 4.0f, 56.0f };
         const SDL_FRect horizontal = { x - 28.0f, y - 2.0f, 56.0f, 4.0f };
 
-        SDL_SetRenderDrawColor(demo->renderer, 80, 255, 160, 255);
+        SDL_SetRenderDrawColor(demo->renderer, touch_colors[i][0],
+                               touch_colors[i][1], touch_colors[i][2], 255);
         SDL_RenderFillRect(demo->renderer, &vertical);
         SDL_RenderFillRect(demo->renderer, &horizontal);
     }
