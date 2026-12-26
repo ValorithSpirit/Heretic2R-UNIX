@@ -29,12 +29,15 @@ jobs:
       - name: Install Android SDK and NDK
         run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
 
+      - name: Get SDL3 Android source
+        run: git clone --depth 1 --branch release-3.2.10 https://github.com/libsdl-org/SDL.git "$RUNNER_TEMP/SDL3"
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
       - name: Build ARM64 test APK
-        run: gradle --no-daemon :app:assembleDebug --project-dir android
+        run: gradle --no-daemon :app:assembleDebug --project-dir android -Psdl3SourceDir="$RUNNER_TEMP/SDL3"
 
       - uses: actions/upload-artifact@v4
         with:

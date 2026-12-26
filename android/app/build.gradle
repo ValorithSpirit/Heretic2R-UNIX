@@ -2,9 +2,24 @@ plugins {
     id "com.android.application"
 }
 
+def sdl3SourceDir = providers.gradleProperty("sdl3SourceDir").orNull
+if (sdl3SourceDir == null) {
+    throw new GradleException("Set -Psdl3SourceDir to an SDL3 source checkout.")
+}
+
+def sdl3SourceRoot = file(sdl3SourceDir).canonicalFile
+def sdl3ActivitySource = new File(sdl3SourceRoot, "android-project/app/src/main/java")
+if (!new File(sdl3ActivitySource, "org/libsdl/app/SDLActivity.java").isFile()) {
+    throw new GradleException("SDL3 Android Java sources not found in ${sdl3SourceRoot}.")
+}
+
 android {
     namespace "io.github.m0rb.heretic2r"
     compileSdk 35
+
+    sourceSets {
+        main.java.srcDir(sdl3ActivitySource)
+    }
 
     defaultConfig {
         applicationId "io.github.m0rb.heretic2r"
@@ -19,7 +34,8 @@ android {
 
         externalNativeBuild {
             cmake {
-                targets "porttest"
+                targets "main"
+                arguments "-DSDL3_ROOT_DIR=${sdl3SourceRoot}"
             }
         }
     }

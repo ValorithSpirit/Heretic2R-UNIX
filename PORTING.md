@@ -30,29 +30,36 @@ olacak.
 
 ## Asamalar
 
-### 1. Android derleme iskeleti — APK hazir, telefonda kurulum bekliyor
+### 1. Android derleme iskeleti — tamamlandi
 
 **Yapilacak:** GitHub Actions, Android SDK/NDK ile `arm64-v8a` hedefleyen bos bir
 test APK'si derlesin. Bu ilk APK oyunu icermez; yalnizca telefona kurulabilen
 Android uygulamasi ve ARM64 yerel kodunu sinar. Masaustu derlemesi degismeyecek.
+
+**Durum:** GitHub Actions ARM64 test APK'sini basariyla derledi ve artifact
+olarak yayinladi. Telefona kurulum ve acilis denemesi kullanici tarafinda
+bekliyor.
 
 **Senin yapacagin:** Depodaki **Actions** sayfasinda son Android derlemesini ac,
 **Artifacts** bolumunden APK arsivini indirip telefonda cikart ve APK'yi kur.
 Gerekirse Android ayarlarindan bu kaynaktan uygulama kurmaya izin ver. Bilgisayar
 ve Android Studio gerekmiyor.
 
-**Tamamlanma olcutu:** Bos test uygulamasi Poco X7 Pro'ya kurulup aciliyor.
+**Tamamlanma olcutu:** ARM64 test APK'si CI'da derlenip indirilebilir artifact
+olarak yayinlandi.
 
-### 2. Oyunu Android'de baslatma
+### 2. SDL3 Android test uygulamasi — devam ediyor
 
-**Yapilacak:** SDL3 Android uygulama girisini kullan; oyun dongusunu uygulama
-duraklatildiginda, devam ettiginde ve kapatildiginda duzgun yonet.
+**Yapilacak:** SDL3 Android uygulama girisini kullan; tam ekran yatay pencere
+acip dokunulan son konumu ekranda goster. Bu asama yalnizca SDL3/Android
+entegrasyon denemesidir; oyun veya oyun verisi icermez. Uygulama dongusunu
+duraklatma, devam etme ve kapatma davranislariyla birlikte sinar.
 
-**Senin yapacagin:** Actions'tan indirdigin APK'yi telefona yukleyip baslangic,
-arka plana alma ve uygulamaya geri donme denemelerini yap.
+**Senin yapacagin:** Actions artifact'indaki APK'yi telefona yukleyip yatay
+tam ekran acilmasini, dokunma isaretcisini, arka plana alip geri donmeyi dene.
 
-**Tamamlanma olcutu:** Oyun sureci telefon aramasinda veya uygulama
-degistirirken takilmiyor ve geri donuste calismaya devam ediyor.
+**Tamamlanma olcutu:** SDL3 uygulamasi yatay tam ekran aciliyor, dokunulan yeri
+gosteriyor ve uygulama arka plana alip geri getirildiginde calismayi surduruyor.
 
 ### 3. Android sistem ve oyun dosyalari
 
