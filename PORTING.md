@@ -30,7 +30,7 @@ olacak.
 
 ## Asamalar
 
-### 1. Android derleme iskeleti — basladi
+### 1. Android derleme iskeleti — APK hazir, telefonda kurulum bekliyor
 
 **Yapilacak:** GitHub Actions, Android SDK/NDK ile `arm64-v8a` hedefleyen bos bir
 test APK'si derlesin. Bu ilk APK oyunu icermez; yalnizca telefona kurulabilen
