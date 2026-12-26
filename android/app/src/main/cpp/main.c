@@ -1,5 +1,6 @@
 #define SDL_MAIN_USE_CALLBACKS
 #include <SDL3/SDL.h>
+#include <SDL3/SDL_atomic.h>
 #include <SDL3/SDL_main.h>
 
 #define MAX_TOUCH_FINGERS 10
@@ -14,6 +15,8 @@ typedef struct {
 typedef struct {
     SDL_Window *window;
     SDL_Renderer *renderer;
+    SDL_AtomicInt foreground;
+    bool lifecycle_watch_added;
     TouchPoint touches[MAX_TOUCH_FINGERS];
 } TouchDemoState;
 
@@ -30,6 +33,19 @@ static const Uint8 touch_colors[MAX_TOUCH_FINGERS][3] = {
     { 255, 100, 180 },
     { 180, 180, 255 }
 };
+
+static bool SDLCALL WatchLifecycleEvents(void *userdata, SDL_Event *event)
+{
+    TouchDemoState *demo = userdata;
+
+    if (event->type == SDL_EVENT_WILL_ENTER_BACKGROUND) {
+        SDL_SetAtomicInt(&demo->foreground, 0);
+    } else if (event->type == SDL_EVENT_DID_ENTER_FOREGROUND) {
+        SDL_SetAtomicInt(&demo->foreground, 1);
+    }
+
+    return true;
+}
 
 static TouchPoint *FindTouch(TouchDemoState *demo, SDL_FingerID finger_id)
 {
@@ -60,6 +76,10 @@ static TouchPoint *AddTouch(TouchDemoState *demo, SDL_FingerID finger_id)
 
 static void DestroyDemo(void)
 {
+    if (state.lifecycle_watch_added) {
+        SDL_RemoveEventWatch(WatchLifecycleEvents, &state);
+        state.lifecycle_watch_added = false;
+    }
     if (state.renderer != NULL) {
         SDL_DestroyRenderer(state.renderer);
         state.renderer = NULL;
@@ -96,6 +116,14 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
         DestroyDemo();
         return SDL_APP_FAILURE;
     }
+
+    SDL_SetAtomicInt(&state.foreground, 1);
+    if (!SDL_AddEventWatch(WatchLifecycleEvents, &state)) {
+        SDL_Log("SDL_AddEventWatch failed: %s", SDL_GetError());
+        DestroyDemo();
+        return SDL_APP_FAILURE;
+    }
+    state.lifecycle_watch_added = true;
 
     return SDL_APP_CONTINUE;
 }
@@ -160,6 +188,14 @@ SDL_AppResult SDL_AppIterate(void *appstate)
         SDL_RenderFillRect(demo->renderer, &vertical);
         SDL_RenderFillRect(demo->renderer, &horizontal);
     }
+
+    const SDL_FRect status = { 16.0f, 16.0f, 48.0f, 8.0f };
+    if (SDL_GetAtomicInt(&demo->foreground) != 0) {
+        SDL_SetRenderDrawColor(demo->renderer, 80, 255, 160, 255);
+    } else {
+        SDL_SetRenderDrawColor(demo->renderer, 255, 96, 96, 255);
+    }
+    SDL_RenderFillRect(demo->renderer, &status);
 
     SDL_RenderPresent(demo->renderer);
     SDL_Delay(16);

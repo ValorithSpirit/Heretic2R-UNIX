@@ -56,7 +56,9 @@ entegrasyon denemesidir; oyun veya oyun verisi icermez. Uygulama dongusunu
 duraklatma, devam etme ve kapatma davranislariyla birlikte sinar.
 
 **Senin yapacagin:** Actions artifact'indaki APK'yi telefona yukleyip yatay
-tam ekran acilmasini, dokunma isaretcisini, arka plana alip geri donmeyi dene.
+tam ekran acilmasini ve coklu dokunma isaretcilerini dene. Uygulamayi arka plana
+alinip geri getirdiginde sol ustteki durum gostergesinin yesil kaldigini ve
+dokunmanin yeniden calistigini kontrol et.
 
 **Tamamlanma olcutu:** SDL3 uygulamasi yatay tam ekran aciliyor, dokunulan yeri
 gosteriyor ve uygulama arka plana alip geri getirildiginde calismayi surduruyor.
