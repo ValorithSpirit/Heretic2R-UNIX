@@ -2,6 +2,12 @@
 
 Hedef cihaz: Poco X7 Pro (Android, ARM64).
 
+## Guncel durum
+
+SDL3 Android test uygulamasi hazir; coklu dokunma ve uygulamayi arka plandan
+geri getirme durumu eklendi. Siradaki adim, son Actions APK'sini Poco X7 Pro'da
+deneyip yatay tam ekran, dokunma ve arka plan/geri donus davranisini dogrulamak.
+
 Bu depo su anda Unix benzeri masaustu sistemlerini hedefliyor. Android uygulama
 projesi veya Android derleme ayari yok. Bu nedenle port, Android uygulama
 kabugundan baslayip cizici ve kontrolleri telefona uyarlayan asamali bir calisma
